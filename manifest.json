@@ -1,0 +1,18 @@
+{
+  "name": "Assistente Lei Rouanet",
+  "short_name": "Rouanet IA",
+  "description": "Tire suas dúvidas sobre a Lei Rouanet com Inteligência Artificial",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f4f8",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0iIzFlNDBhZiIvPjxwYXRoIGQ9Ik0yNTYgMTI4djI1Nk0xMjggMTkyaDI1Nk0xMjggMTkybC00OCA5NmExMTIgMTEyIDAgMCAwIDE5MiAwem0yNTYgMGwtNDggOTZhMTEyIDExMiAwIDAgMCAxOTIgMHoiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
