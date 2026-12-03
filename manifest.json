@@ -1,11 +1,11 @@
 {
   "name": "Assistente Lei Rouanet",
   "short_name": "Rouanet IA",
-  "description": "Tire suas dúvidas sobre a Lei Rouanet",
+  "description": "Tire suas dúvidas sobre a Lei Rouanet com Inteligência Artificial",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1e40af",
+  "background_color": "#f0f4f8",
+  "theme_color": "#1e3a8a",
   "orientation": "portrait",
   "icons": [
     {

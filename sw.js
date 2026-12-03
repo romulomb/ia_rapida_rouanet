@@ -1,70 +1,52 @@
-// service-worker.js
 const CACHE_NAME = 'rouanet-v4';
-const CORE_ASSETS = ['./', './index.html', './manifest.json'];
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json'
+];
 
+// Instala o Service Worker
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
+  self.skipWaiting();
 });
 
+// Ativa e limpa caches antigos
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  const request = event.request;
-
-  // Requisições que alteram estado nunca passam pelo cache.
-  if (request.method !== 'GET') {
-    return;
-  }
-
-  const url = new URL(request.url);
-
-  // Tudo que não é da própria origem (API da IA, webhooks) vai direto para a rede.
-  if (url.origin !== self.location.origin) {
-    return;
-  }
-
-  // Navegação: busca a versão publicada e usa o cache apenas como reserva offline.
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copia = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copia));
-          return response;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  // Arquivos estáticos da própria origem: cache primeiro, com preenchimento sob demanda.
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) {
-        return cached;
-      }
-      return fetch(request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
-        }
-        const copia = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copia));
-        return response;
-      });
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      );
     })
   );
+  self.clients.claim();
+});
+
+// Intercepta requisições
+self.addEventListener('fetch', (event) => {
+  // 1. Não intercepta Webhooks (n8n)
+  if (event.request.url.includes('webhook')) {
+    return;
+  }
+
+  // 2. Network First para HTML/JS (sempre pega a versão mais nova)
+  if (event.request.mode === 'navigate' || event.request.url.endsWith('.html') || event.request.url.endsWith('.js')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+  } else {
+    // 3. Cache First para imagens/fontes
+    event.respondWith(
+      caches.match(event.request).then((response) => response || fetch(event.request))
+    );
+  }
 });
