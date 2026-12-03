@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rouanet-v2';
+const CACHE_NAME = 'rouanet-v5';
 const ASSETS = [
   './',
   './index.html',
