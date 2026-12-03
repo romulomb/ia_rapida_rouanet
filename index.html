@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Assistente IA - Lei Rouanet</title>
 
-  <!-- PWA CONFIG -->
   <meta name="theme-color" content="#1e40af">
   <link rel="manifest" href="./manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,12 +52,10 @@
       position: relative;
     }
 
-    /* ---------- Header ---------- */
     .chat-header {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
       color: white; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; padding-top: max(20px, env(safe-area-inset-top)); transition: background 0.3s ease;
-      z-index: 10;
+      gap: 12px; padding-top: max(20px, env(safe-area-inset-top)); transition: background 0.3s ease; z-index: 10;
     }
     .chat-header-info { display: flex; align-items: center; gap: 16px; }
     .avatar {
@@ -82,7 +79,6 @@
     .btn-theme { padding: 8px 10px; }
     .btn-theme svg { width: 18px; height: 18px; }
 
-    /* ---------- Messages ---------- */
     .chat-messages {
       flex: 1; padding: 24px 20px; overflow-y: auto; display: flex; flex-direction: column;
       gap: 16px; scroll-behavior: smooth; background: var(--chat-bg); transition: background 0.3s ease;
@@ -98,9 +94,7 @@
 
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    .message {
-      padding: 14px 18px; border-radius: 18px; font-size: 0.95rem; line-height: 1.6; word-wrap: break-word;
-    }
+    .message { padding: 14px 18px; border-radius: 18px; font-size: 0.95rem; line-height: 1.6; word-wrap: break-word; }
     .message.user {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
       color: white; border-bottom-right-radius: 4px; white-space: pre-wrap; box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
@@ -119,7 +113,6 @@
     .message.bot a { color: var(--primary-light); text-decoration: underline; word-break: break-all; }
     .message.bot a:hover { color: var(--primary); }
 
-    /* Botão copiar da mensagem do bot */
     .msg-actions { display: flex; gap: 6px; margin-top: 4px; opacity: 0; transition: opacity 0.2s; padding: 0 8px; }
     .message-wrapper.bot:hover .msg-actions, .message-wrapper.bot:active .msg-actions { opacity: 1; }
     @media (hover: none) { .msg-actions { opacity: 0.6; } }
@@ -131,11 +124,7 @@
     .btn-copy-msg:hover { color: var(--primary-light); background: rgba(59, 130, 246, 0.1); }
     .btn-copy-msg svg { width: 14px; height: 14px; }
 
-    /* ---------- Quick Replies (Sugestões) ---------- */
-    .suggestions-container {
-      display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 16px;
-      animation: fadeInUp 0.3s ease;
-    }
+    .suggestions-container { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 16px; animation: fadeInUp 0.3s ease; }
     .suggestion-chip {
       background: var(--suggestion-bg); color: var(--suggestion-text);
       border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px;
@@ -143,7 +132,6 @@
     }
     .suggestion-chip:hover { background: var(--suggestion-hover); transform: translateY(-1px); }
 
-    /* ---------- Typing ---------- */
     .typing {
       display: none; align-items: center; gap: 6px; align-self: flex-start;
       padding: 14px 18px; background: var(--bot-msg); border-radius: 18px; border-bottom-left-radius: 4px;
@@ -155,7 +143,6 @@
     .dot:nth-child(3) { animation-delay: 0.4s; }
     @keyframes bounce { 0%, 80%, 100% { transform: scale(0); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
 
-    /* ---------- Scroll Button ---------- */
     .scroll-bottom-btn {
       position: absolute; bottom: 90px; right: 24px; width: 40px; height: 40px;
       background: var(--chat-bg); border: 1px solid var(--border); border-radius: 50%;
@@ -167,7 +154,6 @@
     .scroll-bottom-btn:hover { background: var(--bot-msg); }
     .scroll-bottom-btn svg { width: 20px; height: 20px; }
 
-    /* ---------- Input ---------- */
     .chat-input-area {
       padding: 16px 20px; padding-bottom: max(16px, env(safe-area-inset-bottom));
       border-top: 1px solid var(--border); display: flex; gap: 12px;
@@ -203,6 +189,24 @@
     .chat-input-area button[type="submit"]:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
     .chat-input-area button[type="submit"] svg { width: 22px; height: 22px; margin-right: 2px; }
 
+    /* Animação do Loading no botão */
+    .spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    .chat-input-area button[type="submit"].loading .icon-send { display: none; }
+    .chat-input-area button[type="submit"].loading .spinner { display: block; }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     @media (max-width: 600px) {
       body { padding: 0; }
       .chat-container { height: 100dvh; max-height: none; border-radius: 0; }
@@ -234,7 +238,7 @@
       </div>
       <div>
         <h1>Assistente IA - Lei Rouanet</h1>
-        <span><span class="status-dot"></span>Tire suas d&uacute;vidas sobre incentivos culturais</span>
+        <span><span class="status-dot"></span>Especialista em incentivos culturais</span>
       </div>
     </div>
 
@@ -246,18 +250,14 @@
     </div>
   </div>
 
-  <div class="chat-messages" id="chatMessages">
-    <!-- O histórico será carregado aqui pelo JS -->
-  </div>
+  <div class="chat-messages" id="chatMessages"></div>
   
-  <!-- Container de Sugestões -->
   <div class="suggestions-container" id="suggestionsContainer"></div>
 
   <div class="typing" id="typingIndicator">
     <span class="dot"></span><span class="dot"></span><span class="dot"></span>
   </div>
 
-  <!-- Botão de Rolar para Baixo -->
   <button class="scroll-bottom-btn" id="scrollBottomBtn" aria-label="Rolar para o final">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 5v14M19 12l-7 7-7-7"></path>
@@ -274,23 +274,24 @@
         </svg>
       </button>
     </div>
+    
+    <!-- Adicionado as classes icon-send e spinner -->
     <button type="submit" id="sendBtn" aria-label="Enviar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
       </svg>
+      <div class="spinner"></div>
     </button>
   </form>
 </div>
 
 <script>
-  // ================= PWA =================
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => console.log('PWA não registrado'));
     });
   }
 
-  // ================= LÓGICA DE TEMAS =================
   const themeToggleBtn = document.getElementById("themeToggle");
   const themeIcon = document.getElementById("icon-theme");
   const icons = {
@@ -325,7 +326,6 @@
   });
   applyTheme(currentTheme);
 
-  // ================= ELEMENTOS DA UI =================
   const WEBHOOK_URL = "https://holyechidna-n8n.cloudfy.live/webhook/chat-rouanet";
   const chatMessages = document.getElementById("chatMessages");
   const chatForm = document.getElementById("chatForm");
@@ -342,16 +342,13 @@
     localStorage.setItem("rouanet_session_id", sessionId);
   }
 
-  // ================= SALVAR E CARREGAR HISTÓRICO =================
   let chatHistory = JSON.parse(localStorage.getItem("rouanet_history")) || [];
 
   function saveHistory() {
-    // Limita a 50 mensagens para não estourar o localStorage
     if (chatHistory.length > 50) chatHistory = chatHistory.slice(-50);
     localStorage.setItem("rouanet_history", JSON.stringify(chatHistory));
   }
 
-  // ================= SUGESTÕES INICIAIS =================
   const suggestions = [
     "Como enviar um projeto?",
     "Quais documentos são necessários?",
@@ -361,7 +358,6 @@
 
   function renderSuggestions() {
     suggestionsContainer.innerHTML = "";
-    // Só mostra as sugestões se não houver histórico do usuário (primeira vez)
     const hasUserMessages = chatHistory.some(msg => msg.sender === "user");
     if (hasUserMessages) {
       suggestionsContainer.style.display = "none";
@@ -376,13 +372,12 @@
       chip.textContent = text;
       chip.onclick = () => {
         userInput.value = text;
-        chatForm.dispatchEvent(new Event("submit"));
+        chatForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
       };
       suggestionsContainer.appendChild(chip);
     });
   }
 
-  // ================= RENDERIZAÇÃO DE MENSAGENS =================
   function escapeHtml(str) {
     return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
   }
@@ -399,9 +394,9 @@
       if (bulletMatch) {
         if (!inList) { html += "<ul>"; inList = true; }
         let itemHtml = escapeHtml(bulletMatch[1]);
-        itemHtml = itemHtml.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); // Negrito
-        itemHtml = itemHtml.replace(/\*(.+?)\*/g, "<em>$1</em>"); // Itálico
-        itemHtml = itemHtml.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); // Links
+        itemHtml = itemHtml.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        itemHtml = itemHtml.replace(/\*(.+?)\*/g, "<em>$1</em>");
+        itemHtml = itemHtml.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
         html += `<li>${itemHtml}</li>`;
       } else {
         if (inList) { html += "</ul>"; inList = false; }
@@ -432,7 +427,6 @@
     
     wrapper.appendChild(msgDiv);
 
-    // Adiciona o botão de copiar apenas nas mensagens do bot
     if (sender === "bot") {
       const actionsDiv = document.createElement("div");
       actionsDiv.className = "msg-actions";
@@ -460,25 +454,21 @@
     const msgElement = createMessageHTML(sender, text, isHistory);
     chatMessages.appendChild(msgElement);
     
-    // Salva no histórico (se não for apenas renderizando o passado)
     if (!isHistory) {
       chatHistory.push({ sender, text });
       saveHistory();
-      renderSuggestions(); // Esconde sugestões após a primeira interação
+      renderSuggestions();
     }
 
-    // Auto-scroll apenas se estiver perto do fundo
     const isNearBottom = chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 100;
     if (isNearBottom || !isHistory) {
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
   }
 
-  // Carrega o histórico ao abrir o app
   function loadHistory() {
     chatMessages.innerHTML = "";
     if (chatHistory.length === 0) {
-      // Mensagem de boas-vindas padrão
       chatHistory.push({ 
         sender: "bot", 
         text: "Olá! Sou o assistente especialista na **Lei Rouanet**. Como posso ajudar com o seu projeto cultural hoje?" 
@@ -491,7 +481,6 @@
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
-  // ================= EVENTOS DE SCROLL (Botão rolar para baixo) =================
   chatMessages.addEventListener("scroll", () => {
     const isNearBottom = chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 100;
     if (isNearBottom) {
@@ -505,22 +494,17 @@
     chatMessages.scrollTop = chatMessages.scrollHeight;
   });
 
-  // ================= LÓGICA DO INPUT =================
   userInput.addEventListener("input", function() {
     this.style.height = "auto"; 
     this.style.height = (this.scrollHeight) + "px"; 
-    
-    if (this.value.length > 0) {
-      btnCopyInput.classList.add("has-text");
-    } else {
-      btnCopyInput.classList.remove("has-text");
-    }
+    if (this.value.length > 0) btnCopyInput.classList.add("has-text");
+    else btnCopyInput.classList.remove("has-text");
   });
 
   userInput.addEventListener("keydown", function(e) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      chatForm.dispatchEvent(new Event("submit"));
+      chatForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
     }
   });
 
@@ -535,22 +519,18 @@
     } catch (err) {}
   });
 
-  // ================= RESET DA SESSÃO =================
   function confirmReset() {
-    if (confirm("Tem certeza que deseja apagar a conversa atual e começar uma nova?")) {
-      resetSession();
-    }
+    if (confirm("Tem certeza que deseja apagar a conversa atual e começar uma nova?")) resetSession();
   }
 
   function resetSession() {
     sessionId = "sessao_" + crypto.randomUUID();
     localStorage.setItem("rouanet_session_id", sessionId);
-    localStorage.removeItem("rouanet_history"); // Limpa o histórico salvo
+    localStorage.removeItem("rouanet_history");
     chatHistory = [];
-    loadHistory(); // Recria a mensagem de boas-vindas
+    loadHistory();
   }
 
-  // ================= ENVIO DA MENSAGEM =================
   chatForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const message = userInput.value.trim();
@@ -564,6 +544,7 @@
     
     userInput.disabled = true;
     sendBtn.disabled = true;
+    sendBtn.classList.add("loading"); // Ativa o spinner
     typingIndicator.classList.add("active");
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
@@ -582,19 +563,18 @@
       appendMessage(replyText, "bot");
 
     } catch (error) {
-      console.error("Erro ao comunicar com o n8n:", error);
-      appendMessage("Desculpe, ocorreu um erro ao conectar com o servidor. Verifique sua conexão ou tente novamente mais tarde.", "bot");
+      console.error("Erro:", error);
+      appendMessage("Não foi possível conectar ao servidor. O link do webhook pode estar inativo (Failed to fetch) ou o CORS está bloqueado.", "bot");
     } finally {
       typingIndicator.classList.remove("active");
       userInput.disabled = false;
       sendBtn.disabled = false;
+      sendBtn.classList.remove("loading"); // Desativa o spinner
       userInput.focus();
     }
   });
 
-  // ================= INICIALIZAÇÃO =================
   loadHistory();
-
 </script>
 </body>
 </html>
