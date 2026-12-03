@@ -1,55 +1,480 @@
-<script>
-  // URL do seu webhook
-  const WEBHOOK_URL = 'https://holyechidna-n8n.cloudfy.live/webhook/chat-rouanet';
-
-  async function enviarMensagem(texto) {
-    const controlador = new AbortController();
-    const limite = setTimeout(() => controlador.abort(), 30000);
-
-    // Recupera ou gera o ID da sessão (essencial para o n8n manter o contexto)
-    let sessionId = localStorage.getItem('rouanet_session_id');
-    if (!sessionId) {
-      sessionId = 'sessao_' + crypto.randomUUID();
-      localStorage.setItem('rouanet_session_id', sessionId);
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assistente IA - Lei Rouanet</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-light: #3b82f6;
+      --bg: #eef2f7;
+      --chat-bg: #ffffff;
+      --user-msg: #1e40af;
+      --bot-msg: #f1f5f9;
+      --text-dark: #1f2937;
+      --text-light: #6b7280;
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px rgba(30, 64, 175, 0.10);
     }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #eef2f7 0%, #e0e7ff 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding: 16px;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 720px;
+      height: 90vh;
+      max-height: 900px;
+      background: var(--chat-bg);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    /* ---------- Header ---------- */
+    .chat-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: white;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .chat-header h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .chat-header span {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: #4ade80;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.3);
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* ---------- Messages ---------- */
+    .chat-messages {
+      flex: 1;
+      padding: 22px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+      background: #fafbfc;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .message {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      word-wrap: break-word;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      color: white;
+      border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
+      box-shadow: 0 2px 8px rgba(30, 64, 175, 0.25);
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: var(--bot-msg);
+      color: var(--text-dark);
+      border-bottom-left-radius: 4px;
+      border: 1px solid #e9eef5;
+    }
+
+    .message.bot p {
+      margin-bottom: 10px;
+    }
+
+    .message.bot p:last-child {
+      margin-bottom: 0;
+    }
+
+    .message.bot ul {
+      margin: 6px 0 12px 20px;
+    }
+
+    .message.bot li {
+      margin-bottom: 6px;
+    }
+
+    .message.bot strong {
+      color: var(--primary);
+    }
+
+    /* ---------- Typing ---------- */
+    .typing {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 10px 16px;
+      background: var(--bot-msg);
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      border: 1px solid #e9eef5;
+      font-size: 0.82rem;
+      color: var(--text-light);
+      margin: 0 20px 4px;
+    }
+
+    .typing.active {
+      display: flex;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--text-light);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.15s; }
+    .dot:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* ---------- Input ---------- */
+    .chat-input-area {
+      padding: 16px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: #ffffff;
+      align-items: center;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      padding: 13px 18px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #f9fafb;
+    }
+
+    .chat-input-area input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+    }
+
+    .chat-input-area input:disabled {
+      background: #f3f4f6;
+      cursor: not-allowed;
+    }
+
+    .chat-input-area button {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      color: white;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(30, 64, 175, 0.3);
+    }
+
+    .chat-input-area button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.4);
+    }
+
+    .chat-input-area button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .chat-input-area button:disabled {
+      background: #9ca3af;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .chat-input-area button svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 600px) {
+      body { padding: 0; }
+      .chat-container {
+        height: 100vh;
+        max-height: none;
+        border-radius: 0;
+      }
+      .chat-header { padding: 16px; }
+      .chat-header h1 { font-size: 0.95rem; }
+      .chat-header span { font-size: 0.72rem; }
+      .avatar { width: 38px; height: 38px; font-size: 1.2rem; }
+      .chat-messages { padding: 16px; }
+      .message { max-width: 88%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-container">
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <div class="avatar">🏛️</div>
+      <div>
+        <h1>Assistente IA — Lei Rouanet</h1>
+        <span><span class="status-dot"></span>Tire suas dúvidas sobre incentivos culturais</span>
+      </div>
+    </div>
+    <button class="btn-reset" onclick="resetSession()">Nova Conversa</button>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="message bot"><p>Olá! Sou o assistente especialista na <strong>Lei Rouanet</strong>. Como posso ajudar com o seu projeto cultural hoje?</p></div>
+  </div>
+
+  <div class="typing" id="typingIndicator">
+    <span>Consultando a base</span>
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <form class="chat-input-area" id="chatForm">
+    <input type="text" id="userInput" placeholder="Digite sua pergunta sobre a Lei Rouanet..." autocomplete="off" required />
+    <button type="submit" id="sendBtn" aria-label="Enviar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </form>
+</div>
+
+<script>
+  const WEBHOOK_URL = "https://holyechidna-n8n.cloudfy.live/webhook/chat-rouanet";
+
+  const chatMessages = document.getElementById("chatMessages");
+  const chatForm = document.getElementById("chatForm");
+  const userInput = document.getElementById("userInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const typingIndicator = document.getElementById("typingIndicator");
+
+  let sessionId = localStorage.getItem("rouanet_session_id");
+  if (!sessionId) {
+    sessionId = "sessao_" + crypto.randomUUID();
+    localStorage.setItem("rouanet_session_id", sessionId);
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function formatBotMarkdown(rawText) {
+    const lines = rawText.replace(/\r\n/g, "\n").split("\n");
+    let html = "";
+    let inList = false;
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      const bulletMatch = trimmed.match(/^\*\s+(.*)$/);
+
+      if (bulletMatch) {
+        if (!inList) {
+          html += "<ul>";
+          inList = true;
+        }
+        const itemHtml = escapeHtml(bulletMatch[1]).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        html += `<li>${itemHtml}</li>`;
+      } else {
+        if (inList) {
+          html += "</ul>";
+          inList = false;
+        }
+        if (trimmed === "") continue;
+        const paraHtml = escapeHtml(trimmed).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        html += `<p>${paraHtml}</p>`;
+      }
+    }
+
+    if (inList) html += "</ul>";
+    return html;
+  }
+
+  function appendMessage(text, sender) {
+    const msgDiv = document.createElement("div");
+    msgDiv.classList.add("message", sender);
+
+    if (sender === "bot") {
+      msgDiv.innerHTML = formatBotMarkdown(text);
+    } else {
+      msgDiv.textContent = text;
+    }
+
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function resetSession() {
+    sessionId = "sessao_" + crypto.randomUUID();
+    localStorage.setItem("rouanet_session_id", sessionId);
+    chatMessages.innerHTML = '<div class="message bot"><p>Nova conversa iniciada! Como posso ajudar?</p></div>';
+  }
+
+  chatForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const message = userInput.value.trim();
+    if (!message) return;
+
+    appendMessage(message, "user");
+    userInput.value = "";
+    userInput.disabled = true;
+    sendBtn.disabled = true;
+    typingIndicator.classList.add("active");
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 
     try {
-      const resposta = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json'
-          // Removemos cabeçalhos desnecessários para evitar bloqueio de CORS (Preflight)
-        },
-        // CORREÇÃO AQUI: O n8n espera 'chatInput' e 'sessionId', não 'mensagem'
-        body: JSON.stringify({ 
-          chatInput: texto,
-          sessionId: sessionId 
-        }),
-        signal: controlador.signal
+      const response = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chatInput: message, sessionId: sessionId })
       });
 
-      if (!resposta.ok) {
-        throw new Error('Status HTTP ' + resposta.status);
-      }
+      if (!response.ok) throw new Error(`Erro HTTP: ${response.status}`);
 
-      const data = await resposta.json();
-      
-      // Retorna o texto da resposta tratando os diferentes formatos que o n8n pode enviar
-      return data.reply || data.output || data.response || data.text || data.message || JSON.stringify(data);
+      const data = await response.json();
+      const replyText = data.reply || data.output || data.response || data.text || data.message || JSON.stringify(data);
+      appendMessage(replyText, "bot");
 
-    } catch (erro) {
-      console.error('Falha na comunicação com o webhook:', erro);
-      
-      // Mensagem mais amigável caso o erro seja de conexão (Failed to fetch)
-      if (erro.name === 'AbortError') {
-        throw new Error('O servidor demorou muito para responder (Timeout).');
-      } else if (erro.message.includes('Failed to fetch')) {
-        throw new Error('Falha de rede. Verifique sua conexão ou se o servidor n8n está online (CORS bloqueado).');
-      }
-      throw erro;
-
+    } catch (error) {
+      console.error("Erro ao comunicar com o n8n:", error);
+      appendMessage("Desculpe, ocorreu um erro ao conectar com o servidor. Verifique se o fluxo está publicado e o CORS liberado.", "bot");
     } finally {
-      clearTimeout(limite);
+      typingIndicator.classList.remove("active");
+      userInput.disabled = false;
+      sendBtn.disabled = false;
+      userInput.focus();
     }
-  }
+  });
 </script>
+
+</body>
+</html>
