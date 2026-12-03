@@ -1,15 +1,30 @@
 <script>
+  // URL do seu webhook
   const WEBHOOK_URL = 'https://holyechidna-n8n.cloudfy.live/webhook/chat-rouanet';
 
   async function enviarMensagem(texto) {
     const controlador = new AbortController();
     const limite = setTimeout(() => controlador.abort(), 30000);
 
+    // Recupera ou gera o ID da sessão (essencial para o n8n manter o contexto)
+    let sessionId = localStorage.getItem('rouanet_session_id');
+    if (!sessionId) {
+      sessionId = 'sessao_' + crypto.randomUUID();
+      localStorage.setItem('rouanet_session_id', sessionId);
+    }
+
     try {
       const resposta = await fetch(WEBHOOK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mensagem: texto }),
+        headers: { 
+          'Content-Type': 'application/json'
+          // Removemos cabeçalhos desnecessários para evitar bloqueio de CORS (Preflight)
+        },
+        // CORREÇÃO AQUI: O n8n espera 'chatInput' e 'sessionId', não 'mensagem'
+        body: JSON.stringify({ 
+          chatInput: texto,
+          sessionId: sessionId 
+        }),
         signal: controlador.signal
       });
 
@@ -17,10 +32,22 @@
         throw new Error('Status HTTP ' + resposta.status);
       }
 
-      return await resposta.json();
+      const data = await resposta.json();
+      
+      // Retorna o texto da resposta tratando os diferentes formatos que o n8n pode enviar
+      return data.reply || data.output || data.response || data.text || data.message || JSON.stringify(data);
+
     } catch (erro) {
       console.error('Falha na comunicação com o webhook:', erro);
+      
+      // Mensagem mais amigável caso o erro seja de conexão (Failed to fetch)
+      if (erro.name === 'AbortError') {
+        throw new Error('O servidor demorou muito para responder (Timeout).');
+      } else if (erro.message.includes('Failed to fetch')) {
+        throw new Error('Falha de rede. Verifique sua conexão ou se o servidor n8n está online (CORS bloqueado).');
+      }
       throw erro;
+
     } finally {
       clearTimeout(limite);
     }
